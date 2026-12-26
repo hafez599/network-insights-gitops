@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mlflow
+  namespace: argocd
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: insights
+  sources:
+    # 1. The official chart
+    - repoURL: oci://ghcr.io/mlflow/charts/mlflow
+      targetRevision: 3.18.2
+      path: .
+      helm:
+        releaseName: mlflow
+        valuesObject:
+          fullnameOverride: mlflow          # Service name: mlflow
+          image:
+            tag: v3.19.0-full               # match your training client
+          server:
+            value_options:
+              host: "0.0.0.0"
+              port: 5000
+              workers: 1                    # default is 4; saves memory
+              allowed_hosts: "mlflow:*,mlflow.insights.svc.cluster.local:*,localhost:*,127.0.0.1:*"
+          mlflow:
+            backendStoreUri: sqlite:////mlflow/mlflow.db
+            artifactsDestination: /mlflow/artifacts
+          storage:
+            enabled: true
+            size: 2Gi
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { cpu: "1", memory: 1Gi }
+    # 2. Your extra NodePort Service
+    - repoURL: https://github.com/<you>/network-insights-gitops
+      targetRevision: main
+      path: apps/mlflow
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
