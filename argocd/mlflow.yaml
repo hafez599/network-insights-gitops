@@ -33,7 +33,7 @@ spec:
             size: 2Gi
           resources:
             requests: { cpu: 100m, memory: 512Mi }
-            limits: { cpu: "1", memory: 1Gi }
+            limits: { cpu: "1", memory: 2Gi }
     # 2. Your extra NodePort Service
     - repoURL: https://github.com/hafez599/network-insights-gitops
       targetRevision: main

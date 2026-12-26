@@ -23,24 +23,22 @@ resource "helm_release" "root_app" {
   chart      = "argocd-apps"
   version    = "2.0.10"
 
-  values = [yamlencode({
-    applications = {
-      root = {
-        namespace = "argocd"
-        project   = "default"
-        source = {
-          repoURL        = var.gitops_repo_url
-          targetRevision = "main"
-          path           = "argocd"
-        }
-        destination = {
-          server    = "https://kubernetes.default.svc"
-          namespace = "argocd"
-        }
-        syncPolicy = {
-          automated = { prune = true, selfHeal = true }
-        }
+    values = [yamlencode({
+    dex            = { enabled = false }
+    notifications  = { enabled = false }
+    applicationSet = { replicas = 0 }
+
+    configs = {
+      params = {
+        "controller.repo.server.timeout.seconds" = "300"
+        "server.repo.server.timeout.seconds"     = "300"
       }
+    }
+    repoServer = {
+      env = [
+        { name = "ARGOCD_EXEC_TIMEOUT", value = "300s" },
+        { name = "ARGOCD_GIT_REQUEST_TIMEOUT", value = "120s" }
+      ]
     }
   })]
 }
