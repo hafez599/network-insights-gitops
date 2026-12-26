@@ -10,9 +10,9 @@ spec:
     namespace: insights
   sources:
     # 1. The official chart
-    - repoURL: oci://ghcr.io/mlflow/charts/mlflow
-      targetRevision: 3.18.2
-      path: .
+    - repoURL: https://github.com/hafez599/network-insights-gitops
+      targetRevision: main
+      path: charts/mlflow
       helm:
         releaseName: mlflow
         valuesObject:
