@@ -1,0 +1,13 @@
+resources:
+  - ../../base
+
+images:
+  - name: api
+    newName: ghcr.io/hafez599/network-api
+    newTag: REPLACE_WITH_SHA
+
+configMapGenerator:
+  - name: api-config
+    literals:
+      - MODEL_VERSION=1
+      - MLFLOW_TRACKING_URI=http://mlflow:5000

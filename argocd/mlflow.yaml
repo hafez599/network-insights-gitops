@@ -9,21 +9,20 @@ spec:
     server: https://kubernetes.default.svc
     namespace: insights
   sources:
-    # 1. The official chart
     - repoURL: https://github.com/hafez599/network-insights-gitops
       targetRevision: main
       path: charts/mlflow
       helm:
         releaseName: mlflow
         valuesObject:
-          fullnameOverride: mlflow          # Service name: mlflow
+          fullnameOverride: mlflow
           image:
-            tag: v3.19.0-full               # match your training client
+            tag: v3.19.0-full
           server:
             value_options:
               host: "0.0.0.0"
               port: 5000
-              workers: 1                    # default is 4; saves memory
+              workers: 1
               allowed_hosts: "mlflow:*,mlflow.insights.svc.cluster.local:*,localhost:*,127.0.0.1:*"
           mlflow:
             backendStoreUri: sqlite:////mlflow/mlflow.db
@@ -32,11 +31,16 @@ spec:
             enabled: true
             size: 2Gi
           resources:
-            requests: { cpu: 100m, memory: 512Mi }
-            limits: { cpu: "1", memory: 2Gi }
-    # 2. Your extra NodePort Service
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 2Gi
     - repoURL: https://github.com/hafez599/network-insights-gitops
       targetRevision: main
       path: apps/mlflow
   syncPolicy:
-    automated: { prune: true, selfHeal: true }
+    automated:
+      prune: true
+      selfHeal: true
