@@ -35,7 +35,7 @@ spec:
             requests: { cpu: 100m, memory: 512Mi }
             limits: { cpu: "1", memory: 1Gi }
     # 2. Your extra NodePort Service
-    - repoURL: https://github.com/<you>/network-insights-gitops
+    - repoURL: https://github.com/hafez599/network-insights-gitops
       targetRevision: main
       path: apps/mlflow
   syncPolicy:
