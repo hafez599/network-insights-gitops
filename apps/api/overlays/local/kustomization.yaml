@@ -1,13 +1,15 @@
 resources:
-  - ../../base
+- ../../base
 
 images:
-  - name: api
-    newName: ghcr.io/hafez599/network-api
-    newTag: REPLACE_WITH_SHA
+- name: api
+  newName: ghcr.io/hafez599/network-api
+  newTag: 42fd43315dda9ecafdea6f6e85b9e2f68a15c9e7
 
 configMapGenerator:
-  - name: api-config
-    literals:
-      - MODEL_VERSION=1
-      - MLFLOW_TRACKING_URI=http://mlflow:5000
+- literals:
+  - MODEL_VERSION=1
+  - MLFLOW_TRACKING_URI=http://mlflow:5000
+  name: api-config
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
