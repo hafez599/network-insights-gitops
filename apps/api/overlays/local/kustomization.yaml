@@ -4,7 +4,7 @@ resources:
 images:
 - name: api
   newName: ghcr.io/hafez599/network-api
-  newTag: ae53001a47819e31e5529100db61c3a9d0b98e6a
+  newTag: 49456ded877410369a74b3104323a01ce5c05c6d
 
 configMapGenerator:
 - literals:
