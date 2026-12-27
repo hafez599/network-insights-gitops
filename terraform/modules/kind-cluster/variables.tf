@@ -11,3 +11,13 @@ variable "mlflow_port" {
   type    = number
   default = 5000
 }
+
+variable "grafana_port" {
+  type    = number
+  default = 3000
+}
+
+variable "prometheus_port" {
+  type    = number
+  default = 9090
+}

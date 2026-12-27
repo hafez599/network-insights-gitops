@@ -22,6 +22,18 @@ resource "kind_cluster" "this" {
         host_port      = var.mlflow_port
         listen_address = "127.0.0.1"
       }
+
+      extra_port_mappings {
+        container_port = 30030
+        host_port      = var.grafana_port
+        listen_address = "127.0.0.1"
+      }
+
+      extra_port_mappings {
+        container_port = 30090
+        host_port      = var.prometheus_port
+        listen_address = "127.0.0.1"
+      }
     }
   }
 }
