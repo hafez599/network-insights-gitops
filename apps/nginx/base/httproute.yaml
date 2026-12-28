@@ -6,6 +6,15 @@ spec:
   parentRefs:
     - name: public
   rules:
-    - backendRefs:
+    - matches:
+        - path: { type: Exact, value: /predict }
+        - path: { type: Exact, value: /stats }
+        - path: { type: Exact, value: /health }
+      backendRefs:
+        - name: api
+          port: 8000
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      backendRefs:
         - name: nginx
           port: 80
