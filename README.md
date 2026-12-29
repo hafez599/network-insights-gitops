@@ -43,6 +43,7 @@ A high-resolution still version is in [docs/architecture.png](docs/architecture.
 | Prometheus | <http://localhost:9090> | 30090 | 9090 | 9090 |
 | Web page (Nginx) | through the gateway | | 80 | 8080 |
 | FastAPI | through the gateway | | 8000 | 8000 |
+| Jaeger | with a port-forward | | 16686 (UI), 4318 (traces) | 16686, 4318 |
 | Argo CD | with a port-forward | | 80 / 443 | 8080 |
 
 ### Repository layout
@@ -51,7 +52,7 @@ A high-resolution still version is in [docs/architecture.png](docs/architecture.
 |---|---|
 | `terraform/` | kind cluster, namespaces, Grafana secret, Argo CD and the root app |
 | `argocd/` | One Argo CD `Application` per component |
-| `apps/` | Kustomize manifests for the API, the web page and the MLflow NodePort |
+| `apps/` | Kustomize manifests for the API, the web page, Jaeger and the MLflow NodePort |
 | `charts/` | Local copies of the MLflow and NGINX Gateway Fabric Helm charts |
 | `gateway-api/` | Gateway API CRDs |
 | `docs/` | Architecture diagram |
@@ -151,6 +152,15 @@ request rate:
 sum by (path, status) (rate(http_requests_total{namespace="insights"}[5m]))
 ```
 
+**Jaeger:** make a prediction first, then start a port-forward and open
+<http://localhost:16686>. Choose the service `network-api` and click **Find
+Traces**. A `POST /predict` trace shows the total request time and the time spent
+in the model (`model.predict`).
+
+```bash
+kubectl -n monitoring port-forward svc/jaeger 16686:16686
+```
+
 **Argo CD:** get the password, start a port-forward, then open
 <https://localhost:8081> and log in as `admin`. The browser warns about the
 self-signed certificate.
@@ -225,6 +235,9 @@ your app repo with write access to this one.
 |---|---|---|
 | **kube-prometheus-stack** | One chart provides Prometheus, Grafana, Alertmanager and cluster dashboards. | It is heavy for a laptop. |
 | **ServiceMonitor next to the API manifests** | The API declares how it is scraped, so Prometheus config does not change. | It depends on the Prometheus CRDs. |
+| **OpenTelemetry for tracing** | It is a vendor-neutral standard, so the trace backend can change without changing the API code. | It adds three Python packages. |
+| **API sends traces straight to Jaeger** | One small service is enough for one traced app, with no separate collector. | Traces are in memory and are lost when the Jaeger pod restarts. |
+| **Health checks and metrics are not traced** | Frequent probes would hide the real `/predict` traces. | Problems in those endpoints do not appear in Jaeger. |
 | **Some control plane monitors disabled** | It avoids false alerts for components that kind does not expose to Prometheus by default. | Those components are not monitored. |
 
 ## Known limits
@@ -236,6 +249,7 @@ This setup is for local use. Before production, I would change these:
 - **MLflow storage:** move to PostgreSQL and object storage, with backups.
 - **Availability:** use several nodes and add autoscaling for the API.
 - **Environments:** there is only a `local` overlay. Add staging and production, with approval before production.
+- **Tracing:** store traces in a database and sample them instead of keeping every one.
 - **Monitoring:** add a Grafana dashboard and alerts for the API, and track model drift.
 
 ## Troubleshooting

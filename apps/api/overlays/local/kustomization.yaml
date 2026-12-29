@@ -10,6 +10,8 @@ configMapGenerator:
 - literals:
   - MODEL_VERSION=1
   - MLFLOW_TRACKING_URI=http://mlflow:5000
+  - OTEL_SERVICE_NAME=network-api
+  - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger.monitoring.svc.cluster.local:4318
   name: api-config
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
