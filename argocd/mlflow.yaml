@@ -30,6 +30,7 @@ spec:
           storage:
             enabled: true
             size: 2Gi
+            storageClassName: mlflow-local
           resources:
             requests:
               cpu: 100m

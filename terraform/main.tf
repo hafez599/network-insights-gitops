@@ -1,6 +1,7 @@
 module "cluster" {
-  source = "./modules/kind-cluster"
-  name   = var.cluster_name
+  source          = "./modules/kind-cluster"
+  name            = var.cluster_name
+  mlflow_data_dir = var.mlflow_data_dir
 }
 
 resource "kubernetes_namespace_v1" "this" {

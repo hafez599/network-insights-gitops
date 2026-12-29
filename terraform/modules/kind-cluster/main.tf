@@ -1,4 +1,21 @@
+locals {
+  mlflow_data_dir = pathexpand(var.mlflow_data_dir)
+}
+
+# Create the folder as the current user. Docker would create it as root,
+# and MLflow (UID 1000) could not write to it.
+resource "terraform_data" "mlflow_data_dir" {
+  input = local.mlflow_data_dir
+
+  provisioner "local-exec" {
+    command     = "mkdir -p \"$DATA_DIR\""
+    environment = { DATA_DIR = local.mlflow_data_dir }
+  }
+}
+
 resource "kind_cluster" "this" {
+  depends_on = [terraform_data.mlflow_data_dir]
+
   name           = var.name
   wait_for_ready = true
 
@@ -33,6 +50,12 @@ resource "kind_cluster" "this" {
         container_port = 30090
         host_port      = var.prometheus_port
         listen_address = "127.0.0.1"
+      }
+
+      # MLflow models and database, kept when the cluster is destroyed
+      extra_mounts {
+        host_path      = local.mlflow_data_dir
+        container_path = "/data/mlflow"
       }
     }
   }

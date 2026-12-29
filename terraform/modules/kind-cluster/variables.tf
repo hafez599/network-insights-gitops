@@ -21,3 +21,7 @@ variable "prometheus_port" {
   type    = number
   default = 9090
 }
+
+variable "mlflow_data_dir" {
+  type = string
+}

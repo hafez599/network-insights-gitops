@@ -97,6 +97,9 @@ MLflow is still empty.
 
 ### 4. Train the first model
 
+Skip this step if you are rebuilding the cluster and already have a trained
+model. MLflow keeps its data on your machine, so the API loads it again.
+
 In another folder:
 
 ```bash
@@ -178,7 +181,13 @@ cd network-insights-gitops/terraform
 terraform destroy
 ```
 
-This deletes the cluster, including the models and metrics stored in it.
+This deletes the cluster, including its metrics and traces. **Your models are
+kept** in `~/.local/share/network-insights/mlflow` and are used again by the next
+`terraform apply`. To start with an empty MLflow, delete that folder after
+`terraform destroy`.
+
+To keep the data somewhere else, set `mlflow_data_dir` in `terraform.tfvars`. The
+folder must be writable by user ID `1000`, which MLflow runs as.
 
 ## Day-to-day changes
 
@@ -228,6 +237,7 @@ your app repo with write access to this one.
 | **Model loaded from MLflow at startup** | Changing the model does not need a new image. | The API cannot start if MLflow or the model is missing. |
 | **Two replicas and safe rollouts** | `maxUnavailable: 0`, readiness checks and an API PodDisruptionBudget keep the service available during updates. | It uses more memory. |
 | **MLflow with SQLite and a 2 Gi volume** | It is simple and needs no database server. | It is limited to one replica. |
+| **MLflow data in a folder on the host** | The cluster can be destroyed and rebuilt without losing models. | The data is tied to one machine and is not backed up. |
 
 ### Monitoring
 
@@ -261,4 +271,6 @@ This setup is for local use. Before production, I would change these:
 | An app stopped retrying | Open Argo CD and click **Sync** on that app. |
 | `terraform apply` fails on a port | Another program uses `8080`, `5000`, `3000` or `9090`. Stop it and apply again. |
 | The page opens but Predict fails | Check `curl http://localhost:8080/health` and the `api` pods. |
+| `terraform apply` fails with `dial tcp [::1]:80` | A change to the kind settings replaces the cluster. Run `terraform destroy -refresh=false`, then `terraform apply`. |
+| MLflow cannot write to its database | Check that user ID `1000` owns the folder: `ls -ldn ~/.local/share/network-insights/mlflow`. |
 | `kubectl` cannot find the context | Install the `kind` CLI, then run `kind export kubeconfig --name insights`. |

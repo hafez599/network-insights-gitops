@@ -1,2 +1,3 @@
 resources:
+  - persistentvolume.yaml
   - service-nodeport.yaml

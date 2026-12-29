@@ -12,3 +12,9 @@ variable "grafana_password" {
   type      = string
   sensitive = true
 }
+
+variable "mlflow_data_dir" {
+  type        = string
+  description = "Folder on this machine that keeps the MLflow data"
+  default     = "~/.local/share/network-insights/mlflow"
+}
